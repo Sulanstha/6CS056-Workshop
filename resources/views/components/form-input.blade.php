@@ -3,8 +3,8 @@
 <div class="form-group">
     <label for="{{ $name }}">{{ $label }}</label>
     <input type="{{ $type }}" id="{{ $name }}" name="{{ $name }}"
-           value="{{ old($name, $value) }}" {{ $attributes }}>
+        value="{{ old($name, $value) }}" {{ $attributes }}>
     @error($name)
-        <p class="error">{{ $message }}</p>
+    <p class="error-message">{{ $message }}</p>
     @enderror
 </div>
