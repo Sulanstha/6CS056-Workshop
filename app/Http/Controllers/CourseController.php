@@ -6,6 +6,8 @@ use App\Models\Course;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Auth;
+
 
 class CourseController extends Controller
 {
@@ -108,5 +110,22 @@ class CourseController extends Controller
             ],
             'is_active' => 'boolean',
         ];
+    }
+    public function search(Request $request)
+    {
+        $search = $request->input('search');
+
+        $user = Auth::user();
+
+        $query = $user->is_admin
+            ? Course::query()
+            : $user->courses();
+
+        $courses = $query
+            ->where('name', 'like', "%{$search}%")
+            ->latest()
+            ->get();
+
+        return response()->json($courses);
     }
 }

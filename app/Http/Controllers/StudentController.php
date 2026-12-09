@@ -11,9 +11,7 @@ class StudentController extends Controller
     // Display all students (shared between users)
     public function index()
     {
-        return view('student.list', [
-            'students' => Student::all(),
-        ]);
+        return view('student.list');
     }
 
     // Display create form
@@ -91,5 +89,34 @@ class StudentController extends Controller
 
             'date_of_birth' => 'nullable|date',
         ];
+    }
+    public function data(Request $request)
+    {
+        $search = $request->input('search');
+
+        $page = $request->input('page', 1);
+
+        $perPage = 10;
+
+        $query = Student::query();
+
+        if ($search) {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        $total = $query->count();
+
+        $students = $query
+            ->skip(($page - 1) * $perPage)
+            ->take($perPage)
+            ->get();
+
+        $lastPage = max(1, ceil($total / $perPage));
+
+        return response()->json([
+            'students' => $students,
+            'current_page' => (int) $page,
+            'last_page' => $lastPage,
+        ]);
     }
 }
